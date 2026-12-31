@@ -645,7 +645,11 @@ def main():
     # Test-Ergebnisse 12 h wiederverwenden (fuer schnelle Korrektur-Laeufe); --fresh erzwingt neue Tests
     cache_file = os.path.join(HERE, "iptv_probe_cache_v2.json")
     cache = {}
-    if "--fresh" not in sys.argv and os.path.exists(cache_file) and time.time() - os.path.getmtime(cache_file) < 12 * 3600:
+    try:
+        cache_ttl = float(os.environ.get("PROBE_CACHE_HOURS", "12")) * 3600
+    except ValueError:
+        cache_ttl = 12 * 3600
+    if "--fresh" not in sys.argv and os.path.exists(cache_file) and time.time() - os.path.getmtime(cache_file) < cache_ttl:
         try:
             cache = json.load(open(cache_file, encoding="utf-8"))
         except Exception:

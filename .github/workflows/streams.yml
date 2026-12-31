@@ -22,8 +22,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Restore probe cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            scripts/iptv_probe_cache_v2.json
+            scripts/iptv_state_v2.json
+          key: probe-cache-${{ github.run_id }}
+          restore-keys: |
+            probe-cache-
       - name: Probe streams and build playlist
         env:
+          PROBE_CACHE_HOURS: "26"
           GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
           GIST_ID: ${{ secrets.GIST_ID }}
           UPLOAD_VAR: ${{ vars.STREAM_UPLOAD }}
