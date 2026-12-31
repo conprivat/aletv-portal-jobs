@@ -480,7 +480,7 @@ def assign_group(c):
     """Gruppe bestimmen. None = nicht in die Playlist (NSFW, Bezahlsender, Ballast)."""
     if c["kind"] == "adult":
         # 18+-Bereich ohne Gay-Kanäle (Wunsch des Nutzers)
-        if re.search(r"gay|schwul", c["name"], re.I):
+        if re.search(r"\bgay\b|schwul", c["name"], re.I):
             return None
         return ADULT
     if "xxx" in c["cats"] or blocked(c["name"], c["cc"], c["kind"], c["url"]):
