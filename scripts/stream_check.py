@@ -78,6 +78,7 @@ CORE_FILM = {"de": FILM_DE, "at": FILM_DE, "ch": FILM_DE, "it": FILM_IT,
              "me": "🎬 Filme & Serien (ME)", "si": "🎬 Filme & Serien (SI)", "mk": "🎬 Filme & Serien (MK)",
              "ro": FILM_RO, "md": FILM_RO, "ua": FILM_UA, "ru": FILM_RU, "kz": "🎬 Filme & Serien (KZ)", "pl": FILM_PL}
 INTL_GROUPS = {FILM_EN, FILM_INT, EU_R, AM_R, AF_R}
+ADULT = "🔞 18+"
 CORE_SET = set(CORE_GROUP)
 
 EU_CC = set("al ad at by be ba bg hr cy cz dk ee fi fr de gr hu is ie it xk lv li lt lu mt md mc me nl mk no pl pt ro ru sm rs sk si es se ch tr ua gb va".split())
@@ -132,6 +133,9 @@ def source_list():
     out.append(("film", "us", LG, "lg-channels-us"))
     for cc in EXTRA_CC:
         out.append(("tv", cc, IO % cc, "iptv-org-" + cc))
+    # 18+-Bereich (frei empfangbare Adult-Streams) - ganz unten in der Playlist.
+    out.append(("adult", None, "https://m3u.cl/lista/XXX.m3u", "adult-m3ucl"))
+    out.append(("adult", None, "https://raw.githubusercontent.com/Izanami1618/AdultChannels/main/%2B18%20Channels", "adult-izanami"))
     return out
 
 
@@ -474,6 +478,8 @@ def enrich(c, meta):
 
 def assign_group(c):
     """Gruppe bestimmen. None = nicht in die Playlist (NSFW, Bezahlsender, Ballast)."""
+    if c["kind"] == "adult":
+        return ADULT
     if "xxx" in c["cats"] or blocked(c["name"], c["cc"], c["kind"], c["url"]):
         return None
     cc, filmish = c["cc"], c["filmish"]
@@ -496,7 +502,7 @@ def out_order():
     order = [DE, FILM_DE, AT, CH, IT, FILM_IT, RS, CORE_FILM["rs"], BA, CORE_FILM["ba"], HR, CORE_FILM["hr"],
              ME, CORE_FILM["me"], SI, CORE_FILM["si"], MK, CORE_FILM["mk"], RO, FILM_RO, MD,
              UA, FILM_UA, RU, FILM_RU, KZ, CORE_FILM["kz"], PL, FILM_PL,
-             FILM_EN, FILM_INT, EU_R, AM_R, AF_R]
+             FILM_EN, FILM_INT, EU_R, AM_R, AF_R, ADULT]
     return list(dict.fromkeys(order))
 
 
@@ -698,7 +704,7 @@ def main():
         if c["ok"] and c.get("seg_hash"):
             by_hash.setdefault(c["seg_hash"], set()).add(norm(c["name"]))
     for c in uniq:
-        if c["ok"] and c.get("seg_hash") and len(by_hash[c["seg_hash"]]) >= 3:
+        if c["kind"] != "adult" and c["ok"] and c.get("seg_hash") and len(by_hash[c["seg_hash"]]) >= 3:
             c["ok"], c["info"] = False, "Standbild/Hinweis statt Programm"
 
     meta = load_meta()
