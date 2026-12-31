@@ -1,0 +1,8 @@
+# local secrets / caches never belong in the repo
+scripts/gist_token.txt
+scripts/gist_id.txt
+scripts/iptv_probe_cache_v2.json
+scripts/iptv_state_v2.json
+scripts/epg_last.log
+*.log
+__pycache__/

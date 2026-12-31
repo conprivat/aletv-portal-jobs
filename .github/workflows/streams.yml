@@ -1,0 +1,46 @@
+name: Stream check
+
+# Prüft alle Sender (erreichbar, Playlist, Segment, Tonspur) und baut die
+# Playlist neu. STANDARD = nur Bericht (kein Upload in den Gist).
+# Erst wenn der Vergleich mit dem PC-Lauf passt, STREAM_UPLOAD=1 setzen
+# (Repo → Settings → Variables) oder den Workflow mit upload=1 starten.
+on:
+  schedule:
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Neue Playlist wirklich in den Gist hochladen (1 = ja, 0 = nur Bericht)"
+        default: "0"
+
+jobs:
+  streams:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe streams and build playlist
+        env:
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
+          GIST_ID: ${{ secrets.GIST_ID }}
+          UPLOAD_VAR: ${{ vars.STREAM_UPLOAD }}
+          UPLOAD_INPUT: ${{ github.event.inputs.upload }}
+        run: |
+          echo "upload var=$UPLOAD_VAR input=$UPLOAD_INPUT"
+          if [ "$UPLOAD_VAR" = "1" ] || [ "$UPLOAD_INPUT" = "1" ]; then
+            python scripts/stream_check.py
+          else
+            python scripts/stream_check.py --no-upload
+          fi
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stream-report
+          path: |
+            scripts/iptv_report_v2.csv
+            scripts/iptv_v2.m3u
+          if-no-files-found: ignore

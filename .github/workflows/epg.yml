@@ -1,0 +1,22 @@
+name: EPG update
+
+# Baut den TV-Guide (EPG) neu und lädt ihn in den Portal-Worker hoch.
+# Läuft ohne PC auf GitHub-Servern. 04:30 Uhr deutscher Zeit (03:30 UTC).
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  epg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build and upload EPG
+        env:
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+        run: python scripts/epg_build.py
